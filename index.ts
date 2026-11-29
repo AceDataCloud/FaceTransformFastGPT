@@ -79,13 +79,13 @@ const handler = createToolHandler({
 export default defineTool({
   manifest: {
     pluginId: 'acedataFaceTransform',
-    version: '0.1.0',
+    version: '0.1.1',
     name: { en: 'Ace Data Cloud Face Transform', 'zh-CN': 'Ace Data Cloud 人脸处理' },
     description: {
       en: 'Analyze and transform authorized face images through Ace Data Cloud.',
       'zh-CN': '通过 Ace Data Cloud 分析或处理经授权的人脸图像。'
     },
-    versionDescription: { en: 'Initial release', 'zh-CN': '首次发布' },
+    versionDescription: { en: 'Use product artwork for the plugin icon', 'zh-CN': '使用产品专属图标' },
     author: 'Ace Data Cloud',
     repoUrl: 'https://github.com/AceDataCloud/FaceTransformFastGPT',
     tutorialUrl: 'https://github.com/AceDataCloud/FaceTransformFastGPT#quick-start',
