@@ -17,6 +17,24 @@ test('maps all seven actions to their distinct public endpoints and required fie
   expect(facePayload({ ...base, action: 'liveness' }).path).toBe('/face/detect-live');
 });
 
+test('defaults omitted action and mode when the host does not apply schema defaults', async () => {
+  expect(facePayload({ imageUrl: portrait })).toEqual({ path: '/face/analyze', body: { image_url: portrait, mode: 1 } });
+  const fetch = vi.fn().mockResolvedValue(Response.json({ face_shape_set: [] }));
+  vi.stubGlobal('fetch', fetch);
+  await expect(faceAction({ imageUrl: portrait }, 'fixture-key')).resolves.toMatchObject({ action: 'keypoints', success: true });
+  const [url, options] = fetch.mock.calls[0]!;
+  expect(url).toBe('https://api.acedata.cloud/face/analyze');
+  expect(JSON.parse(options.body)).toEqual({ image_url: portrait, mode: 1 });
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+test('rejects invalid action and analyze mode before a request', async () => {
+  const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+  await expect(faceAction({ ...base, action: 'other' as FaceInput['action'] }, 'key')).rejects.toThrow('Unsupported face action');
+  await expect(faceAction({ ...base, analyzeMode: 2 }, 'key')).rejects.toThrow('Analyze mode');
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 test('requires action-specific values before an API call', async () => {
   const fetch = vi.fn();
   vi.stubGlobal('fetch', fetch);

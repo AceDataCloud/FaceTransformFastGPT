@@ -1,6 +1,6 @@
 {
   "name": "fastgpt-plugin-acedata-face-transform",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Ace Data Cloud Face Transform for FastGPT",
   "type": "module",
   "main": "dist/index.js",
