@@ -1,13 +1,13 @@
 export type FaceAction = 'keypoints' | 'beautify' | 'age' | 'gender' | 'swap' | 'cartoon' | 'liveness';
 
 export type FaceInput = {
-  action: FaceAction;
+  action?: FaceAction | undefined;
   imageUrl?: string | undefined;
   sourceImageUrl?: string | undefined;
   targetImageUrl?: string | undefined;
   targetAge?: number | undefined;
   targetGender?: number | undefined;
-  analyzeMode: number;
+  analyzeMode?: number | undefined;
   smoothing?: number | undefined;
   whitening?: number | undefined;
   faceLifting?: number | undefined;
@@ -71,7 +71,13 @@ function requireHttps(value: string | undefined, name: string): string {
 }
 
 export function facePayload(input: FaceInput): { path: string; body: Record<string, unknown> } {
-  if (input.action === 'swap') {
+  const action = input.action ?? 'keypoints';
+  if (!['keypoints', 'beautify', 'age', 'gender', 'swap', 'cartoon', 'liveness'].includes(action)) {
+    throw new Error('Unsupported face action.');
+  }
+  const analyzeMode = input.analyzeMode ?? 1;
+  if (analyzeMode !== 0 && analyzeMode !== 1) throw new Error('Analyze mode must be 0 or 1.');
+  if (action === 'swap') {
     return {
       path: '/face/swap',
       body: {
@@ -83,9 +89,9 @@ export function facePayload(input: FaceInput): { path: string; body: Record<stri
     };
   }
   const image_url = requireHttps(input.imageUrl, 'Image URL');
-  switch (input.action) {
+  switch (action) {
     case 'keypoints':
-      return { path: '/face/analyze', body: { image_url, mode: input.analyzeMode } };
+      return { path: '/face/analyze', body: { image_url, mode: analyzeMode } };
     case 'beautify': {
       const body: Record<string, unknown> = { image_url };
       if (input.smoothing !== undefined) body.smoothing = input.smoothing;
@@ -105,6 +111,7 @@ export function facePayload(input: FaceInput): { path: string; body: Record<stri
     case 'liveness':
       return { path: '/face/detect-live', body: { image_url } };
   }
+  throw new Error('Unsupported face action.');
 }
 
 export function normalizeFace(body: unknown, action: FaceAction, headerTraceId = ''): FaceResult {
@@ -149,5 +156,5 @@ export async function faceAction(input: FaceInput, apiKey: string): Promise<Face
   let result: unknown;
   try { result = await response.json(); }
   catch { throw new Error('Ace Data Cloud returned invalid JSON. Check request history.'); }
-  return normalizeFace(result, input.action, response.headers.get('x-trace-id') ?? '');
+  return normalizeFace(result, input.action ?? 'keypoints', response.headers.get('x-trace-id') ?? '');
 }
